@@ -1,0 +1,6 @@
+{
+  "name": "guajiranet-servicios",
+  "private": true,
+  "scripts": { "servidor": "node servidor.js", "qr": "node generar-qr.js" },
+  "dependencies": { "qrcode": "1.5.4" }
+}

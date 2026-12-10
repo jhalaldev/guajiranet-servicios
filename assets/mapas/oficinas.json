@@ -1,0 +1,52 @@
+{
+  "albania": {
+    "id": "albania",
+    "pinX": 50,
+    "pinY": 50,
+    "confirmar": false,
+    "lugares": [
+      "Escuela Rur De Pitulumana",
+      "Centro Educativo Eduardo Pinto Aragon De Porciosa"
+    ],
+    "lat": 11.160571,
+    "lon": -72.59242
+  },
+  "sanjuan": {
+    "id": "sanjuan",
+    "pinX": 50,
+    "pinY": 50,
+    "confirmar": false,
+    "lugares": [
+      "Clínica Someda",
+      "Casa de la cultura Manuel Antonio Dávila",
+      "Iglesia San Juan"
+    ],
+    "lat": 10.771567,
+    "lon": -73.009181
+  },
+  "hatonuevo": {
+    "id": "hatonuevo",
+    "pinX": 50,
+    "pinY": 50,
+    "confirmar": false,
+    "lugares": [
+      "Institucion Educativa Carlos Alberto Camargo",
+      "Colegio Cristiano Interamericano",
+      "Colegio Cristiano Fuente de Vida"
+    ],
+    "lat": 11.066938,
+    "lon": -72.761603
+  },
+  "fonseca": {
+    "id": "fonseca",
+    "pinX": 50,
+    "pinY": 50,
+    "confirmar": false,
+    "lugares": [
+      "SedeEducativa Cleotilde Poveda De Romer",
+      "Escuela Clotilde Povea De Romero"
+    ],
+    "lat": 10.888536,
+    "lon": -72.855332
+  }
+}
