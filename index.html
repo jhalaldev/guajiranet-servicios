@@ -356,6 +356,53 @@
     .ventana__paso { animation: entra .35s cubic-bezier(.2, .7, .2, 1) both; }
 
     /* Paso 1: municipios */
+    /* Recordatorio antes de los municipios */
+    .recuerda {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff6d6;
+      border: 1.5px solid var(--amarillo);
+    }
+    .recuerda__icono {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--amarillo);
+      color: var(--tinta);
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+    .recuerda p { margin: 0; font-size: .98rem; font-weight: 600; line-height: 1.4; }
+    .recuerda p > strong:first-child { display: block; font-size: 1.08rem; font-weight: 800; margin-bottom: 2px; }
+    .recuerda__app { color: var(--azul); }
+    .recuerda__opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .opcion {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 10px;
+      border: 0;
+      border-radius: 18px;
+      font: inherit;
+      font-weight: 800;
+      font-size: .98rem;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .opcion svg { width: 30px; height: 30px; }
+    .opcion img { width: 34px; height: 34px; border-radius: 9px; }
+    .opcion--oficina { background: linear-gradient(135deg, var(--rojo-claro), var(--rojo)); color: #fff; }
+    .opcion--app { background: linear-gradient(135deg, var(--azul-claro), var(--azul)); color: #fff; }
+    .opcion:active { transform: scale(.97); }
+
     .municipios { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .municipio {
       --a: var(--azul-claro);
@@ -861,13 +908,30 @@
     var ventana, ventanaCuerpo, ventanaTitulo, ventanaAtras;
 
     function abrirOficinas() {
-      mostrarMunicipios();
+      mostrarAvisoSim();
       ventana.showModal();
     }
 
-    function mostrarMunicipios() {
+    /* Antes de los municipios: recordatorio de cómo se activa la SIM */
+    function mostrarAvisoSim() {
       ventanaTitulo.textContent = 'Activa tu SIM';
       ventanaAtras.hidden = true;
+      var app = SERVICIOS.filter(function (s) { return s.imagen; })[0];
+      ventanaCuerpo.innerHTML = '<div class="ventana__paso">' +
+        '<div class="recuerda">' +
+          '<span class="recuerda__icono" aria-hidden="true">!</span>' +
+          '<p><strong>Recuerda</strong>Debes reclamar tu SIM en los puntos físicos de nuestras oficinas y activarla allí, o activarla desde la app <strong class="recuerda__app">Mi G-SIM</strong>.</p>' +
+        '</div>' +
+        '<div class="recuerda__opciones">' +
+          '<button class="opcion opcion--oficina" type="button" data-ver-oficinas>' + iconoVentana('ubicacion', 2) + '<span>Ver oficinas</span></button>' +
+          '<a class="opcion opcion--app" href="' + app.url + '" rel="noopener"><img src="' + app.imagen + '" alt=""><span>Activar en la app</span></a>' +
+        '</div></div>';
+    }
+
+    function mostrarMunicipios() {
+      ventanaTitulo.textContent = 'Elige tu municipio';
+      ventanaAtras.hidden = false;
+      ventanaAtras.dataset.volver = 'aviso';
       ventanaCuerpo.innerHTML = '<div class="ventana__paso">' +
         '<p class="ventana__ayuda">Elige tu municipio y te mostramos la oficina más cercana.</p>' +
         '<div class="municipios">' + OFICINAS.map(function (oficina, i) {
@@ -904,6 +968,7 @@
       var oficina = OFICINAS[indice];
       ventanaTitulo.textContent = 'Oficina ' + oficina.municipio;
       ventanaAtras.hidden = false;
+      ventanaAtras.dataset.volver = 'municipios';
       ventanaCuerpo.innerHTML = '<div class="ventana__paso">' +
         dibujarMapa(oficina) +
         '<div class="direccion">' + iconoVentana('ubicacion', 2) +
@@ -953,11 +1018,14 @@
       document.getElementById('ventana-cerrar').innerHTML = iconoVentana('cerrar');
 
       document.getElementById('ventana-cerrar').addEventListener('click', function () { ventana.close(); });
-      ventanaAtras.addEventListener('click', mostrarMunicipios);
+      ventanaAtras.addEventListener('click', function () {
+        if (ventanaAtras.dataset.volver === 'aviso') mostrarAvisoSim(); else mostrarMunicipios();
+      });
 
       ventana.addEventListener('click', function (evento) {
         /* Tocar fuera de la ventana la cierra */
         if (evento.target === ventana) { ventana.close(); return; }
+        if (evento.target.closest('[data-ver-oficinas]')) { mostrarMunicipios(); return; }
         var municipio = evento.target.closest('[data-oficina]');
         if (municipio) { mostrarOficina(Number(municipio.dataset.oficina)); return; }
         var zoom = evento.target.closest('[data-zoom-paso]');
