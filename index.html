@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Cambia este número cada vez que subas cambios: los celulares con la página vieja en caché la recargan solos -->
-  <meta name="version" content="2026-12-12.4">
+  <meta name="version" content="2026-12-12.5">
   <title>GuajiraNet · Servicios</title>
   <meta name="description" content="Paga tu servicio, compra pines, activa tu SIM, encuentra zonas wifi y descarga la app de GuajiraNet.">
   <meta name="theme-color" content="#f7f8fc">
@@ -204,36 +204,30 @@
     .app--rojo     { --a: var(--rojo-claro); --b: var(--rojo); }
     .app--whatsapp { --a: #4be083; --b: #1db954; }
 
-    /* Lista del apartado Mi G-SIM */
-    .gsim__cabeza { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .gsim__cabeza img { width: 48px; height: 48px; border-radius: 13px; }
-    .gsim__cabeza p { margin: 0; font-size: .92rem; color: var(--tinta-suave); line-height: 1.35; }
-    .gsim { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-    .gsim__opcion {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      padding: 10px 12px;
-      border: 0;
-      border-radius: 18px;
-      background: #f4f6fb;
-      color: var(--tinta);
-      font: inherit;
-      text-align: left;
-      text-decoration: none;
-      cursor: pointer;
+    /* Página Mi G-SIM */
+    .pagina[hidden] { display: none; }
+    .encabezado { display: flex; align-items: center; gap: 14px; }
+    .encabezado__volver {
+      flex: none; display: grid; place-items: center; width: 50px; height: 50px;
+      border: 0; border-radius: 16px; background: rgba(255, 255, 255, .8); color: var(--tinta);
+      box-shadow: 0 8px 18px -12px rgba(8, 9, 15, .6); cursor: pointer; -webkit-tap-highlight-color: transparent;
     }
-    .gsim__opcion:active { transform: scale(.98); }
-    .gsim__icono { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: #fff; }
-    .gsim__icono svg { width: 24px; height: 24px; }
-    .gsim__icono--amarillo { background: linear-gradient(135deg, var(--amarillo-claro), var(--amarillo)); color: var(--tinta); }
-    .gsim__icono--azul { background: linear-gradient(135deg, var(--azul-claro), var(--azul)); }
-    .gsim__icono--rojo { background: linear-gradient(135deg, var(--rojo-claro), var(--rojo)); }
-    .gsim__texto { flex: 1; display: grid; gap: 2px; line-height: 1.2; }
-    .gsim__texto strong { font-size: 1rem; font-weight: 800; }
-    .gsim__texto span { font-size: .82rem; color: var(--tinta-suave); font-weight: 600; }
-    .gsim__flecha { flex: none; width: 18px; height: 18px; color: var(--tinta-suave); }
+    .encabezado__volver:active { transform: scale(.94); }
+    .encabezado__volver svg { width: 24px; height: 24px; }
+    .encabezado h1 { margin: 0; font-size: min(11vw, 2.8rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+    .encabezado h1 span {
+      background: linear-gradient(90deg, #1418d4, #0e1070 55%, #08090f);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .encabezado p { margin: 6px 0 0; font-size: .95rem; font-weight: 700; color: var(--tinta-suave); line-height: 1.3; }
+    .apps--gsim .app__nombre { font-size: 1.05rem; }
+    /* En el celular, si quedan en número impar, el último botón va centrado */
+    @media (max-width: 759px) {
+      .apps--gsim > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
+    }
+    @media (min-width: 760px) {
+      .apps--gsim { grid-template-columns: repeat(5, 1fr); }
+    }
     .pronto { text-align: center; padding: 8px 4px 4px; }
     .pronto p { margin: 0 0 16px; font-size: 1rem; font-weight: 600; line-height: 1.4; }
     .pronto strong { display: block; font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
@@ -725,7 +719,7 @@
   <div class="g-capa" aria-hidden="true"><img class="g-fondo" src="assets/g-fondo.png" alt=""></div>
   <div class="franja" aria-hidden="true"></div>
 
-  <main class="pagina">
+  <main class="pagina" id="pagina-inicio">
     <header class="frase entra">
       <h1>Seguimos<br><span>conectando sueños</span></h1>
     </header>
@@ -735,7 +729,27 @@
     </nav>
 
     <footer class="pie entra" style="--i: 8">
-      © <span id="anio"></span> GuajiraNet<br>
+      © <span class="anio"></span> GuajiraNet<br>
+      <strong>Responsabilidad de GuajiraNet</strong>
+    </footer>
+  </main>
+
+  <!-- Página Mi G-SIM: se abre con el botón Mi G-SIM (dirección #mi-gsim) -->
+  <main class="pagina" id="pagina-gsim" hidden>
+    <header class="encabezado entra">
+      <button class="encabezado__volver" id="gsim-volver" type="button" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div>
+        <h1>Mi <span>G-SIM</span></h1>
+        <p>Todo lo de tu línea móvil en un solo lugar.</p>
+      </div>
+    </header>
+
+    <nav aria-label="Opciones de Mi G-SIM">
+      <ul class="apps apps--gsim" id="apps-gsim"></ul>
+    </nav>
+
+    <footer class="pie entra" style="--i: 8">
+      © <span class="anio"></span> GuajiraNet<br>
       <strong>Responsabilidad de GuajiraNet</strong>
     </footer>
   </main>
@@ -788,7 +802,7 @@
     var SERVICIOS = [
       { nombre: 'Pagar servicio',  color: 'amarillo', icono: 'pago',     url: 'https://pagos.onepay.la/guajiranet' },
       { nombre: 'Comprar pines',   color: 'azul',     icono: 'pin',      accion: abrirGuiaPines },
-      { nombre: 'Mi G-SIM',        color: 'logo',     imagen: 'assets/mi-gsim.png', accion: abrirGsim },
+      { nombre: 'Mi G-SIM',        color: 'rojo',     icono: 'sim',      accion: abrirGsim },
       { nombre: 'Soporte',         color: 'whatsapp', icono: 'whatsapp', url: 'https://wa.me/573334025848' }
     ];
 
@@ -796,16 +810,16 @@
     var APP_GSIM = { url: 'https://play.google.com/store/apps/details?id=co.guajiranet.migsim', imagen: 'assets/mi-gsim.png' };
 
     /*
-     * APARTADO MI G-SIM (se abre con el botón Mi G-SIM)
-     * url: abre ese enlace. url vacía: muestra "muy pronto" con el botón de WhatsApp.
-     * pantalla: abre otra pantalla de la ventana.
+     * PÁGINA MI G-SIM (se abre con el botón Mi G-SIM)
+     * Mismo formato que SERVICIOS. Con url abre ese enlace; abrirPronto muestra
+     * "muy pronto" con el botón de WhatsApp (cámbialo por url cuando exista el enlace).
      */
     var OPCIONES_GSIM = [
-      { nombre: 'Descarga la app',            detalle: 'Mi G-SIM para Android',        icono: 'android', color: 'azul',     url: APP_GSIM.url },
-      { nombre: 'Compra tu paquete prepago',  detalle: 'Minutos, datos y más',          icono: 'paquete', color: 'amarillo', url: '' },
-      { nombre: 'Haz tu portabilidad',        detalle: 'Trae tu número a GuajiraNet',   icono: 'portar',  color: 'rojo',     url: '' },
-      { nombre: 'Activa tu SIM',              detalle: 'En oficina o desde la app',     icono: 'sim',     color: 'azul',     pantalla: 'aviso-sim' },
-      { nombre: 'Puntos físicos',             detalle: 'Oficinas en 4 municipios',      icono: 'ubicacion', color: 'rojo',   pantalla: 'municipios' }
+      { nombre: 'Descarga la app',           color: 'azul',     icono: 'android',   url: APP_GSIM.url },
+      { nombre: 'Compra tu paquete prepago', color: 'amarillo', icono: 'paquete',   accion: abrirPronto },
+      { nombre: 'Haz tu portabilidad',       color: 'rojo',     icono: 'portar',    accion: abrirPronto },
+      { nombre: 'Activa tu SIM',             color: 'azul',     icono: 'sim',       accion: function () { abrirVentana(mostrarAvisoSim); } },
+      { nombre: 'Puntos físicos',            color: 'amarillo', icono: 'ubicacion', accion: function () { abrirVentana(mostrarMunicipios); } }
     ];
 
     var ICONOS = {
@@ -828,8 +842,9 @@
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
-    function pintarApps() {
-      document.getElementById('apps').innerHTML = SERVICIOS.map(function (servicio, i) {
+    function pintarApps(lista, id) {
+      var contenedor = document.getElementById(id);
+      contenedor.innerHTML = lista.map(function (servicio, i) {
         var marca = servicio.marca ? '<span class="app__marca">' + servicio.marca + '</span>' : '';
         var dibujo = servicio.imagen ? '<img class="app__logo" src="' + servicio.imagen + '" alt="">' : icono(servicio.icono);
         var contenido = '<span class="app__cuadro">' + dibujo + marca + '</span>' +
@@ -841,12 +856,12 @@
         return '<li class="entra" style="--i:' + (i + 1) + '">' + boton + '</li>';
       }).join('');
 
-      document.getElementById('apps').addEventListener('click', function (evento) {
+      contenedor.addEventListener('click', function (evento) {
         var boton = evento.target.closest('[data-accion]');
         if (!boton) return;
-        var servicio = SERVICIOS[boton.dataset.accion];
+        var servicio = lista[boton.dataset.accion];
         if (servicio.disponible === false) mostrarAviso(servicio.nombre + ': no disponible por el momento');
-        else servicio.accion();
+        else servicio.accion(servicio);
       });
     }
 
@@ -953,24 +968,30 @@
       ventanaAtras.hidden = historial.length === 0;
     }
 
+    /* Página Mi G-SIM: usa #mi-gsim para que el botón atrás del celular vuelva al inicio */
+    var vinoDeInicio = false;
     function abrirGsim() {
-      ir(mostrarMenuGsim, null, true);
-      ventana.showModal();
+      vinoDeInicio = true;
+      location.hash = 'mi-gsim';
+    }
+    function mostrarVista() {
+      var enGsim = location.hash === '#mi-gsim';
+      document.getElementById('pagina-inicio').hidden = enGsim;
+      document.getElementById('pagina-gsim').hidden = !enGsim;
+      if (ventana && ventana.open) ventana.close();
+      window.scrollTo(0, 0);
+    }
+    function volverAlInicio() {
+      if (vinoDeInicio) { vinoDeInicio = false; history.back(); return; }
+      history.replaceState(null, '', location.pathname + location.search);
+      mostrarVista();
     }
 
-    function mostrarMenuGsim() {
-      ventanaTitulo.textContent = 'Mi G-SIM';
-      var flecha = '<svg class="gsim__flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
-      ventanaCuerpo.innerHTML = '<div class="ventana__paso">' +
-        '<div class="gsim__cabeza"><img src="' + APP_GSIM.imagen + '" alt=""><p>Todo lo de tu línea móvil G-SIM en un solo lugar.</p></div>' +
-        '<ul class="gsim">' + OPCIONES_GSIM.map(function (opcion, i) {
-          var dentro = '<span class="gsim__icono gsim__icono--' + opcion.color + '">' + icono(opcion.icono) + '</span>' +
-            '<span class="gsim__texto"><strong>' + opcion.nombre + '</strong><span>' + opcion.detalle + '</span></span>' + flecha;
-          return '<li>' + (opcion.url
-            ? '<a class="gsim__opcion" href="' + opcion.url + '" rel="noopener">' + dentro + '</a>'
-            : '<button class="gsim__opcion" type="button" data-gsim="' + i + '">' + dentro + '</button>') + '</li>';
-        }).join('') + '</ul></div>';
+    function abrirVentana(pantalla, dato) {
+      ir(pantalla, dato, true);
+      ventana.showModal();
     }
+    function abrirPronto(opcion) { abrirVentana(mostrarPronto, opcion); }
 
     /* Opción sin enlace todavía */
     function mostrarPronto(opcion) {
@@ -1093,14 +1114,6 @@
       ventana.addEventListener('click', function (evento) {
         /* Tocar fuera de la ventana la cierra */
         if (evento.target === ventana) { ventana.close(); return; }
-        var opcion = evento.target.closest('[data-gsim]');
-        if (opcion) {
-          var elegida = OPCIONES_GSIM[opcion.dataset.gsim];
-          if (elegida.pantalla === 'aviso-sim') ir(mostrarAvisoSim);
-          else if (elegida.pantalla === 'municipios') ir(mostrarMunicipios);
-          else ir(mostrarPronto, elegida);
-          return;
-        }
         if (evento.target.closest('[data-ver-oficinas]')) { ir(mostrarMunicipios); return; }
         var municipio = evento.target.closest('[data-oficina]');
         if (municipio) { ir(mostrarOficina, Number(municipio.dataset.oficina)); return; }
@@ -1147,9 +1160,13 @@
       });
     }
 
-    document.getElementById('anio').textContent = new Date().getFullYear();
-    pintarApps();
+    Array.prototype.forEach.call(document.querySelectorAll('.anio'), function (el) { el.textContent = new Date().getFullYear(); });
+    pintarApps(SERVICIOS, 'apps');
+    pintarApps(OPCIONES_GSIM, 'apps-gsim');
     configurarVentana();
+    mostrarVista();
+    window.addEventListener('hashchange', mostrarVista);
+    document.getElementById('gsim-volver').addEventListener('click', volverAlInicio);
     activarOndas();
   </script>
 </body>
