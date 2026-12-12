@@ -1,35 +1,65 @@
 # GuajiraNet · Servicios
 
-Página que se abre al escanear el QR del póster. Muestra los servicios de GuajiraNet en botones tipo app:
+Página que se abre al escanear el QR del póster. Muestra los servicios de GuajiraNet en botones tipo app, con la G navideña de fondo.
+
+**Publicada en:** https://jhalaldev.github.io/guajiranet-servicios/
+**Póster para imprimir:** https://jhalaldev.github.io/guajiranet-servicios/poster.html
+
+## Botones
 
 | Botón | Qué hace |
 |---|---|
-| Pagar servicio | Abre el pago en línea (`pagos.onepay.la/guajiranet`) |
-| Comprar pines | Muestra "No disponible por el momento" |
-| Activar SIM | Abre una ventana para elegir municipio y ver la oficina más cercana en un mapa |
-| App Mi G-SIM | Abre la app en Google Play (solo Android) |
-| Soporte (botón verde) | Abre WhatsApp con soporte |
+| Pagar servicio | Abre el pago en línea: `https://pagos.onepay.la/guajiranet` |
+| Comprar pines | Abre una guía de 4 pasos para conectarse a la red wifi **ZONA WIFI-GUAJIRANET**, donde se compran los pines |
+| Activar SIM | Primero muestra un aviso: la SIM se reclama y activa en una oficina, o se activa desde la app Mi G-SIM. Desde ahí, **Ver oficinas** lleva a elegir el municipio y ver la oficina en un mapa con su guía; **Activar en la app** abre la Play Store |
+| App Mi G-SIM | Abre la app en Google Play (solo Android): `co.guajiranet.migsim` |
+| Soporte (botón verde) | Abre WhatsApp: `https://wa.me/573334025848` |
 
-Es HTML, CSS y JavaScript sin frameworks: se puede publicar en cualquier hosting estático (GitHub Pages, Netlify, etc.).
+Oficinas: Albania, Hatonuevo, Fonseca y San Juan del Cesar.
+
+Es HTML, CSS y JavaScript sin frameworks ni compilación: se puede publicar en cualquier hosting estático. Usa la letra Outfit de Google Fonts.
 
 ## Archivos
 
 ```text
-index.html                 la página de servicios
-poster.html                póster tamaño carta con el QR, para imprimir
-assets/                    G de navidad, logo de la app, QR y mapas
-assets/mapas/*.svg         mapas de las oficinas (calles reales de OpenStreetMap)
-generar-qr.js              genera el QR del póster con la URL final
+index.html                     la página de servicios (estilos y código incluidos)
+poster.html                    póster tamaño carta con el QR, para imprimir
+assets/g-fondo.png             G navideña del fondo (sin el blanco del gorro)
+assets/g-navidad.png           G navideña completa (pin de los mapas y póster)
+assets/mi-gsim.png             logo de la app Mi G-SIM
+assets/qr.svg, assets/qr.png   QR que apunta a la página publicada
+assets/mapas/*.svg             mapas de las oficinas (calles reales de OpenStreetMap)
+generar-qr.js                  genera el QR con la dirección que le pases
 herramientas/generar-mapas.js  vuelve a dibujar los mapas de las oficinas
-servidor.js                servidor local de prueba (red local)
+servidor.js                    servidor local de prueba
 ```
 
-## Cambiar enlaces y oficinas
+## Qué se cambia y dónde
 
-- **Botones:** lista `SERVICIOS` al principio del `<script>` de `index.html`.
-  `disponible: false` muestra el aviso de no disponible; para activarlo, cámbialo por `url: '...'`.
-- **Oficinas:** lista `OFICINAS` en `index.html` (dirección, barrio y los 2 pasos de la guía).
-- **WhatsApp:** enlace `wa.me/...` del botón verde en `index.html`.
+Todo está en el `<script>` de `index.html`:
+
+- **Botones:** lista `SERVICIOS`. Cada botón lleva `url` (abre un enlace), `accion` (abre una ventana de la página)
+  o `disponible: false` (muestra "No disponible por el momento").
+- **Guía de pines:** `RED_WIFI` (nombre de la red) y `PASOS_PINES` (los 4 pasos).
+- **Aviso de Activar SIM:** función `mostrarAvisoSim`.
+- **Oficinas:** lista `OFICINAS` (dirección, barrio y los 2 pasos de cada oficina).
+- **WhatsApp:** enlace `wa.me/...` del botón verde, en el HTML.
+
+## Subir cambios
+
+Después de editar:
+
+1. En `index.html`, cambia el número de la línea `<meta name="version" content="...">` (por ejemplo de `2026-12-12.1` a `2026-12-12.2`).
+   Así los celulares que tengan la página vieja guardada en caché (sobre todo iPhone) la recargan solos con la nueva.
+2. Sube los cambios:
+
+```bash
+git add -A
+git commit -m "Describe el cambio"
+git push
+```
+
+GitHub Pages publica la versión nueva en 1 o 2 minutos.
 
 ## Probar en local
 
@@ -41,16 +71,20 @@ node servidor.js
 
 Abre `http://localhost:8080`. Desde un celular en la misma red wifi, usa la IP del computador (`http://<IP>:8080`).
 
-## Generar el QR del póster
+## QR del póster
 
-Cuando la página esté publicada, genera el QR con su dirección final:
+El QR ya apunta a `https://jhalaldev.github.io/guajiranet-servicios/`. Solo hay que generarlo de nuevo si cambia la dirección
+(por ejemplo, si se pasa a un dominio propio):
 
 ```bash
 npm install
-node generar-qr.js https://tu-dominio/
+node generar-qr.js https://nueva-direccion/
 ```
 
-Esto reemplaza `assets/qr.svg` (el que usa el póster) y `assets/qr.png`. Luego abre `poster.html` y lo imprimes (Ctrl+P, tamaño carta).
+Esto reemplaza `assets/qr.svg` (el que usa el póster) y `assets/qr.png`. Para imprimir, abre `poster.html` y usa Ctrl+P en tamaño carta.
+
+> Pendiente: las etiquetas del póster todavía dicen "Zonas WiFi" y "App Android"; conviene actualizarlas a los servicios actuales
+> antes de imprimir.
 
 ## Mapas de las oficinas
 
@@ -59,9 +93,3 @@ Si cambia una dirección, se ajusta en `herramientas/generar-mapas.js` y se vuel
 (ver los comentarios del archivo).
 
 Datos de mapas © colaboradores de OpenStreetMap, licencia ODbL.
-
-## Al subir cambios
-
-En `index.html` hay una línea `<meta name="version" content="...">`. Cámbiale el número cada vez que subas cambios
-(por ejemplo `2026-12-12.2`): así los celulares que tengan la página vieja guardada en caché (sobre todo iPhone)
-la recargan solos con la versión nueva.
