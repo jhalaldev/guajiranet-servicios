@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Cambia este número cada vez que subas cambios: los celulares con la página vieja en caché la recargan solos -->
+  <meta name="version" content="2026-12-12.1">
   <title>GuajiraNet · Servicios</title>
   <meta name="description" content="Paga tu servicio, compra pines, activa tu SIM, encuentra zonas wifi y descarga la app de GuajiraNet.">
   <meta name="theme-color" content="#f7f8fc">
@@ -774,6 +776,31 @@
   </a>
 
   <script>
+    /*
+     * Safari (iPhone) guarda la página en caché unos minutos y puede mostrar una versión vieja.
+     * Se pide la página sin caché, y si su versión es otra, se abre la nueva con ?v= para saltar la caché.
+     */
+    (function revisarVersion() {
+      var meta = document.querySelector('meta[name="version"]');
+      if (!meta || !window.fetch) return;
+      var actual = meta.content;
+      function revisar() {
+        fetch(location.pathname + '?revisar=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (html) {
+            var hallada = html.match(/<meta name="version" content="([^"]+)"/);
+            if (!hallada || hallada[1] === actual) return;
+            if (sessionStorage.getItem('version-recargada') === hallada[1]) return;
+            sessionStorage.setItem('version-recargada', hallada[1]);
+            location.replace(location.pathname + '?v=' + encodeURIComponent(hallada[1]) + location.hash);
+          })
+          .catch(function () {});
+      }
+      revisar();
+      /* También al volver a una pestaña que ya estaba abierta */
+      window.addEventListener('pageshow', function (e) { if (e.persisted) revisar(); });
+    })();
+
     /*
      * ENLACES
      * Cambia aquí las URL reales. El orden de la lista es el orden en pantalla.

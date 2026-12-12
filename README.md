@@ -59,3 +59,9 @@ Si cambia una dirección, se ajusta en `herramientas/generar-mapas.js` y se vuel
 (ver los comentarios del archivo).
 
 Datos de mapas © colaboradores de OpenStreetMap, licencia ODbL.
+
+## Al subir cambios
+
+En `index.html` hay una línea `<meta name="version" content="...">`. Cámbiale el número cada vez que subas cambios
+(por ejemplo `2026-12-12.2`): así los celulares que tengan la página vieja guardada en caché (sobre todo iPhone)
+la recargan solos con la versión nueva.
