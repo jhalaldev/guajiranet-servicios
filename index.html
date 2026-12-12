@@ -538,7 +538,108 @@
     .guia li:nth-child(1) .guia__num { background: var(--amarillo); color: var(--tinta); }
     .guia li:nth-child(2) .guia__num { background: var(--azul); }
     .guia li:nth-child(3) .guia__num { background: var(--rojo); }
+    .guia li:nth-child(4) .guia__num { background: var(--tinta); }
     .guia li span:last-child { padding-top: 4px; }
+
+    /* Guía de pines: nombre de la red */
+    .red {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 12px 12px 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--azul-claro), var(--azul));
+      color: #fff;
+    }
+    .red__icono {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .2);
+    }
+    .red__icono svg { width: 24px; height: 24px; }
+    .red__texto { flex: 1; display: grid; gap: 2px; line-height: 1.2; min-width: 0; }
+    .red__texto span { font-size: .75rem; font-weight: 600; opacity: .85; }
+    .red__texto strong { font-size: 1rem; font-weight: 800; letter-spacing: .01em; overflow-wrap: anywhere; }
+    .red .direccion__copiar { background: #fff; color: var(--azul); }
+
+    /* Simulación de la pantalla de Wi-Fi del celular */
+    .simulacion {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 18px;
+      background: #f4f6fb;
+      display: grid;
+      gap: 6px;
+    }
+    .simulacion__barra {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 8px;
+      font-weight: 800;
+    }
+    .simulacion__switch {
+      position: relative;
+      width: 40px;
+      height: 24px;
+      border-radius: 99px;
+      background: #34c759;
+    }
+    .simulacion__switch::after {
+      content: '';
+      position: absolute;
+      right: 3px;
+      top: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .simulacion__red {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--tinta-suave);
+    }
+    .simulacion__red svg { flex: none; width: 18px; height: 18px; }
+    .simulacion__red--nuestra {
+      color: var(--tinta);
+      font-weight: 800;
+      box-shadow: 0 0 0 2px var(--azul);
+      animation: resaltar 2.4s ease-in-out infinite;
+    }
+    .simulacion__red--nuestra svg { color: var(--azul); }
+    /* Dedo que toca la red */
+    .simulacion__toque {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      margin-top: -11px;
+      border-radius: 50%;
+      background: rgba(20, 24, 212, .35);
+      animation: toque 2.4s ease-in-out infinite;
+    }
+    @keyframes toque {
+      0%, 30% { transform: scale(.4); opacity: 0; }
+      45% { transform: scale(1); opacity: 1; }
+      70%, 100% { transform: scale(1.6); opacity: 0; }
+    }
+    @keyframes resaltar {
+      0%, 35%, 100% { background: #fff; }
+      50% { background: #e8eaff; }
+    }
 
     /* En el celular la ventana sale desde abajo */
     @media (max-width: 759px) {
@@ -576,7 +677,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .entra, .g-fondo, .whatsapp__circulo::before { animation: none; }
+      .entra, .g-fondo, .whatsapp__circulo::before, .simulacion__red--nuestra, .simulacion__toque { animation: none; }
       .app__cuadro, .app:hover .app__cuadro { transition: none; transform: none; }
       .onda { display: none; }
     }
@@ -634,7 +735,7 @@
      */
     var SERVICIOS = [
       { nombre: 'Pagar servicio',  color: 'amarillo', icono: 'pago',     url: 'https://pagos.onepay.la/guajiranet' },
-      { nombre: 'Comprar pines',   color: 'azul',     icono: 'pin',      disponible: false },
+      { nombre: 'Comprar pines',   color: 'azul',     icono: 'pin',      accion: abrirGuiaPines },
       { nombre: 'Activar SIM',     color: 'rojo',     icono: 'sim',      accion: abrirOficinas },
       { nombre: 'App Mi G-SIM',    color: 'logo',     imagen: 'assets/mi-gsim.png', url: 'https://play.google.com/store/apps/details?id=co.guajiranet.migsim', marca: 'Android' }
     ];
@@ -706,6 +807,18 @@
         pasos: ['Llega a la Calle 7, cerca de la Clínica Someda.', 'Desde la Carrera 2, busca el número 2-186.']
       }
     ];
+    /*
+     * GUÍA PARA COMPRAR PINES
+     * Para comprar pines la persona se conecta a la red wifi de GuajiraNet.
+     */
+    var RED_WIFI = 'ZONA WIFI-GUAJIRANET';
+    var PASOS_PINES = [
+      'Abre los <strong>Ajustes</strong> de tu celular y entra a <strong>Wi-Fi</strong>.',
+      'Activa el Wi-Fi y busca la red <strong>' + RED_WIFI + '</strong>.',
+      'Tócala para conectarte. Se abrirá la página de GuajiraNet; si no se abre sola, abre tu navegador.',
+      'Elige tu pin y completa la compra.'
+    ];
+
     var ICONOS_VENTANA = {
       atras: '<path d="M15 5l-7 7 7 7"/>',
       cerrar: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -761,6 +874,30 @@
           return '<button class="municipio municipio--' + oficina.color + '" type="button" data-oficina="' + i + '">' +
             iconoVentana('ubicacion', 2) + '<span>' + oficina.municipio + '</span></button>';
         }).join('') + '</div></div>';
+    }
+
+    function abrirGuiaPines() {
+      ventanaTitulo.textContent = 'Comprar pines';
+      ventanaAtras.hidden = true;
+      var wifi = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.5 16.1a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.6" r="1.2" fill="currentColor"/></svg>';
+      ventanaCuerpo.innerHTML = '<div class="ventana__paso">' +
+        '<p class="ventana__ayuda">Para comprar tus pines, conéctate a nuestra red wifi:</p>' +
+        '<div class="red">' +
+          '<span class="red__icono">' + wifi + '</span>' +
+          '<span class="red__texto"><span>Red wifi</span><strong>' + RED_WIFI + '</strong></span>' +
+          '<button class="direccion__copiar" type="button" data-copiar-red>Copiar</button>' +
+        '</div>' +
+        /* Simulación de la lista de redes del celular */
+        '<div class="simulacion" aria-hidden="true">' +
+          '<div class="simulacion__barra"><span>Wi-Fi</span><span class="simulacion__switch"></span></div>' +
+          '<div class="simulacion__red simulacion__red--nuestra">' + wifi + '<span>' + RED_WIFI + '</span><span class="simulacion__toque"></span></div>' +
+          '<div class="simulacion__red">' + wifi + '<span>Otra red</span></div>' +
+          '<div class="simulacion__red">' + wifi + '<span>Otra red</span></div>' +
+        '</div>' +
+        '<ol class="guia">' + PASOS_PINES.map(function (paso, i) {
+          return '<li><span class="guia__num">' + (i + 1) + '</span><span>' + paso + '</span></li>';
+        }).join('') + '</ol></div>';
+      ventana.showModal();
     }
 
     function mostrarOficina(indice) {
@@ -825,6 +962,14 @@
         if (municipio) { mostrarOficina(Number(municipio.dataset.oficina)); return; }
         var zoom = evento.target.closest('[data-zoom-paso]');
         if (zoom) { cambiarZoom(zoom); return; }
+        var copiarRed = evento.target.closest('[data-copiar-red]');
+        if (copiarRed) {
+          copiarConCampo(RED_WIFI, function () {
+            copiarRed.textContent = '¡Copiado!';
+            setTimeout(function () { copiarRed.textContent = 'Copiar'; }, 1800);
+          });
+          return;
+        }
         var copiar = evento.target.closest('[data-copiar]');
         if (copiar) copiarDireccion(copiar, OFICINAS[copiar.dataset.copiar]);
       });
