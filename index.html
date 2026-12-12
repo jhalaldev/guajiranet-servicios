@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Cambia este número cada vez que subas cambios: los celulares con la página vieja en caché la recargan solos -->
-  <meta name="version" content="2026-12-12.2">
+  <meta name="version" content="2026-12-12.3">
   <title>GuajiraNet · Servicios</title>
   <meta name="description" content="Paga tu servicio, compra pines, activa tu SIM, encuentra zonas wifi y descarga la app de GuajiraNet.">
   <meta name="theme-color" content="#f7f8fc">
@@ -655,80 +655,23 @@
     .red__texto strong { font-size: 1rem; font-weight: 800; letter-spacing: .01em; overflow-wrap: anywhere; }
     .red .direccion__copiar { background: #fff; color: var(--azul); }
 
-    /* Simulación de la pantalla de Wi-Fi del celular */
-    .simulacion {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 18px;
-      background: #f4f6fb;
-      display: grid;
-      gap: 6px;
+    /* Zona WiFi: planes y botón al portal */
+    .planes { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .plan { display: grid; gap: 2px; padding: 12px 6px; border-radius: 16px; background: #f4f6fb; text-align: center; line-height: 1.15; }
+    .plan span { font-size: .8rem; font-weight: 700; color: var(--tinta-suave); }
+    .plan strong { font-size: 1.05rem; font-weight: 800; color: var(--tinta); }
+    .plan--destacado { grid-column: span 2; background: linear-gradient(135deg, var(--amarillo-claro), var(--amarillo)); }
+    .plan--destacado span { color: var(--tinta); }
+    .portal {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 16px; padding: 16px 20px; border-radius: 99px;
+      background: linear-gradient(135deg, var(--rojo-claro), var(--rojo));
+      color: #fff; font-size: 1.05rem; font-weight: 800; text-decoration: none;
     }
-    .simulacion__barra {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 6px 8px;
-      font-weight: 800;
-    }
-    .simulacion__switch {
-      position: relative;
-      width: 40px;
-      height: 24px;
-      border-radius: 99px;
-      background: #34c759;
-    }
-    .simulacion__switch::after {
-      content: '';
-      position: absolute;
-      right: 3px;
-      top: 3px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #fff;
-    }
-    .simulacion__red {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #fff;
-      font-size: .88rem;
-      font-weight: 600;
-      color: var(--tinta-suave);
-    }
-    .simulacion__red svg { flex: none; width: 18px; height: 18px; }
-    .simulacion__red--nuestra {
-      color: var(--tinta);
-      font-weight: 800;
-      box-shadow: 0 0 0 2px var(--azul);
-      animation: resaltar 2.4s ease-in-out infinite;
-    }
-    .simulacion__red--nuestra svg { color: var(--azul); }
-    /* Dedo que toca la red */
-    .simulacion__toque {
-      position: absolute;
-      right: 18px;
-      top: 50%;
-      width: 22px;
-      height: 22px;
-      margin-top: -11px;
-      border-radius: 50%;
-      background: rgba(20, 24, 212, .35);
-      animation: toque 2.4s ease-in-out infinite;
-    }
-    @keyframes toque {
-      0%, 30% { transform: scale(.4); opacity: 0; }
-      45% { transform: scale(1); opacity: 1; }
-      70%, 100% { transform: scale(1.6); opacity: 0; }
-    }
-    @keyframes resaltar {
-      0%, 35%, 100% { background: #fff; }
-      50% { background: #e8eaff; }
-    }
+    .portal:active { transform: scale(.98); }
+    .portal svg { width: 22px; height: 22px; }
+    .portal__ayuda { margin: 8px 0 0; text-align: center; font-size: .85rem; font-weight: 600; color: var(--tinta-suave); line-height: 1.35; }
+    .portal__nota { margin: 14px 0 0; text-align: center; font-size: .78rem; font-weight: 700; color: var(--tinta-suave); }
 
     /* En el celular la ventana sale desde abajo */
     @media (max-width: 759px) {
@@ -766,7 +709,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .entra, .g-fondo, .whatsapp__circulo::before, .simulacion__red--nuestra, .simulacion__toque { animation: none; }
+      .entra, .g-fondo, .whatsapp__circulo::before { animation: none; }
       .app__cuadro, .app:hover .app__cuadro { transition: none; transform: none; }
       .onda { display: none; }
     }
@@ -931,15 +874,18 @@
       }
     ];
     /*
-     * GUÍA PARA COMPRAR PINES
-     * Para comprar pines la persona se conecta a la red wifi de GuajiraNet.
+     * ZONA WIFI (COMPRAR PINES)
+     * La compra se hace en el portal cautivo de la red. El botón abre el portal:
+     * solo carga si el celular está conectado a la red, así que sirve de validación.
      */
     var RED_WIFI = 'ZONA WIFI-GUAJIRANET';
-    var PASOS_PINES = [
-      'Abre los <strong>Ajustes</strong> de tu celular y entra a <strong>Wi-Fi</strong>.',
-      'Activa el Wi-Fi y busca la red <strong>' + RED_WIFI + '</strong>.',
-      'Tócala para conectarte. Se abrirá la página de GuajiraNet; si no se abre sola, desconéctate y vuelve a conectarte a la red.',
-      'Elige tu pin y completa la compra.'
+    var PORTAL_WIFI = 'http://wifi.zona/login';
+    var PLANES_WIFI = [
+      { dias: '1 día',   precio: '$1.500' },
+      { dias: '3 días',  precio: '$3.000' },
+      { dias: '6 días',  precio: '$5.000' },
+      { dias: '15 días', precio: '$15.000' },
+      { dias: '30 días', precio: '$25.000', destacado: true }
     ];
 
     var ICONOS_VENTANA = {
@@ -1056,27 +1002,23 @@
     }
 
     function abrirGuiaPines() {
-      ventanaTitulo.textContent = 'Comprar pines';
+      ventanaTitulo.textContent = 'Zona WiFi';
       ventanaAtras.hidden = true;
       historial = []; pantallaActual = null;
       var wifi = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.5 16.1a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.6" r="1.2" fill="currentColor"/></svg>';
       ventanaCuerpo.innerHTML = '<div class="ventana__paso">' +
-        '<p class="ventana__ayuda">Para comprar tus pines, conéctate a nuestra red wifi:</p>' +
         '<div class="red">' +
           '<span class="red__icono">' + wifi + '</span>' +
-          '<span class="red__texto"><span>Red wifi</span><strong>' + RED_WIFI + '</strong></span>' +
+          '<span class="red__texto"><span>Red wifi · sin contraseña</span><strong>' + RED_WIFI + '</strong></span>' +
           '<button class="direccion__copiar" type="button" data-copiar-red>Copiar</button>' +
         '</div>' +
-        /* Simulación de la lista de redes del celular */
-        '<div class="simulacion" aria-hidden="true">' +
-          '<div class="simulacion__barra"><span>Wi-Fi</span><span class="simulacion__switch"></span></div>' +
-          '<div class="simulacion__red simulacion__red--nuestra">' + wifi + '<span>' + RED_WIFI + '</span><span class="simulacion__toque"></span></div>' +
-          '<div class="simulacion__red">' + wifi + '<span>Otra red</span></div>' +
-          '<div class="simulacion__red">' + wifi + '<span>Otra red</span></div>' +
-        '</div>' +
-        '<ol class="guia">' + PASOS_PINES.map(function (paso, i) {
-          return '<li><span class="guia__num">' + (i + 1) + '</span><span>' + paso + '</span></li>';
-        }).join('') + '</ol></div>';
+        '<ul class="planes">' + PLANES_WIFI.map(function (plan) {
+          return '<li class="plan' + (plan.destacado ? ' plan--destacado' : '') + '"><span>' + plan.dias + '</span><strong>' + plan.precio + '</strong></li>';
+        }).join('') + '</ul>' +
+        '<a class="portal" href="' + PORTAL_WIFI + '">' + icono('pin') + 'Comprar o usar mi pin</a>' +
+        '<p class="portal__ayuda">Conéctate a la red <strong>' + RED_WIFI + '</strong> y toca aquí.</p>' +
+        '<p class="portal__nota">30 minutos gratis la primera vez · un pin por equipo</p>' +
+        '</div>';
       ventana.showModal();
     }
 
