@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Cambia este número cada vez que subas cambios: los celulares con la página vieja en caché la recargan solos -->
-  <meta name="version" content="2026-12-12.5">
+  <meta name="version" content="2026-12-12.6">
   <title>GuajiraNet · Servicios</title>
   <meta name="description" content="Paga tu servicio, compra pines, activa tu SIM, encuentra zonas wifi y descarga la app de GuajiraNet.">
   <meta name="theme-color" content="#f7f8fc">
@@ -802,7 +802,7 @@
     var SERVICIOS = [
       { nombre: 'Pagar servicio',  color: 'amarillo', icono: 'pago',     url: 'https://pagos.onepay.la/guajiranet' },
       { nombre: 'Comprar pines',   color: 'azul',     icono: 'pin',      accion: abrirGuiaPines },
-      { nombre: 'Mi G-SIM',        color: 'rojo',     icono: 'sim',      accion: abrirGsim },
+      { nombre: 'Mi G-SIM',        color: 'logo',     imagen: 'assets/mi-gsim.png', accion: abrirGsim },
       { nombre: 'Soporte',         color: 'whatsapp', icono: 'whatsapp', url: 'https://wa.me/573334025848' }
     ];
 
@@ -815,7 +815,7 @@
      * "muy pronto" con el botón de WhatsApp (cámbialo por url cuando exista el enlace).
      */
     var OPCIONES_GSIM = [
-      { nombre: 'Descarga la app',           color: 'azul',     icono: 'android',   url: APP_GSIM.url },
+      { nombre: 'Descarga la app',           color: 'logo',     imagen: APP_GSIM.imagen, marca: 'Android', url: APP_GSIM.url },
       { nombre: 'Compra tu paquete prepago', color: 'amarillo', icono: 'paquete',   accion: abrirPronto },
       { nombre: 'Haz tu portabilidad',       color: 'rojo',     icono: 'portar',    accion: abrirPronto },
       { nombre: 'Activa tu SIM',             color: 'azul',     icono: 'sim',       accion: function () { abrirVentana(mostrarAvisoSim); } },
