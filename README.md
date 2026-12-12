@@ -83,8 +83,6 @@ node generar-qr.js https://nueva-direccion/
 
 Esto reemplaza `assets/qr.svg` (el que usa el póster) y `assets/qr.png`. Para imprimir, abre `poster.html` y usa Ctrl+P en tamaño carta.
 
-> Pendiente: las etiquetas del póster todavía dicen "Zonas WiFi" y "App Android"; conviene actualizarlas a los servicios actuales
-> antes de imprimir.
 
 ## Mapas de las oficinas
 
