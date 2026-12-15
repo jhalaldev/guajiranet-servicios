@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Cambia este número cada vez que subas cambios: los celulares con la página vieja en caché la recargan solos -->
-  <meta name="version" content="2026-12-12.6">
+  <meta name="version" content="2026-12-15.1">
   <title>GuajiraNet · Servicios</title>
   <meta name="description" content="Paga tu servicio, compra pines, activa tu SIM, encuentra zonas wifi y descarga la app de GuajiraNet.">
   <meta name="theme-color" content="#f7f8fc">
@@ -221,21 +221,9 @@
     }
     .encabezado p { margin: 6px 0 0; font-size: .95rem; font-weight: 700; color: var(--tinta-suave); line-height: 1.3; }
     .apps--gsim .app__nombre { font-size: 1.05rem; }
-    /* En el celular, si quedan en número impar, el último botón va centrado */
-    @media (max-width: 759px) {
-      .apps--gsim > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
-    }
     @media (min-width: 760px) {
-      .apps--gsim { grid-template-columns: repeat(5, 1fr); }
+      .apps.apps--gsim { grid-template-columns: repeat(2, 160px); justify-content: center; gap: 18px 40px; }
     }
-    .pronto { text-align: center; padding: 8px 4px 4px; }
-    .pronto p { margin: 0 0 16px; font-size: 1rem; font-weight: 600; line-height: 1.4; }
-    .pronto strong { display: block; font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
-    .boton-whatsapp {
-      display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 99px;
-      background: #25d366; color: #fff; font-weight: 800; text-decoration: none;
-    }
-    .boton-whatsapp svg { width: 22px; height: 22px; }
 
     /* Onda al tocar */
     .onda {
@@ -392,53 +380,6 @@
     .ventana__paso { animation: entra .35s cubic-bezier(.2, .7, .2, 1) both; }
 
     /* Paso 1: municipios */
-    /* Recordatorio antes de los municipios */
-    .recuerda {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      padding: 14px;
-      border-radius: 18px;
-      background: #fff6d6;
-      border: 1.5px solid var(--amarillo);
-    }
-    .recuerda__icono {
-      flex: none;
-      display: grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--amarillo);
-      color: var(--tinta);
-      font-weight: 800;
-      font-size: 1.2rem;
-    }
-    .recuerda p { margin: 0; font-size: .98rem; font-weight: 600; line-height: 1.4; }
-    .recuerda p > strong:first-child { display: block; font-size: 1.08rem; font-weight: 800; margin-bottom: 2px; }
-    .recuerda__app { color: var(--azul); }
-    .recuerda__opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-    .opcion {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      padding: 16px 10px;
-      border: 0;
-      border-radius: 18px;
-      font: inherit;
-      font-weight: 800;
-      font-size: .98rem;
-      text-align: center;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .opcion svg { width: 30px; height: 30px; }
-    .opcion img { width: 34px; height: 34px; border-radius: 9px; }
-    .opcion--oficina { background: linear-gradient(135deg, var(--rojo-claro), var(--rojo)); color: #fff; }
-    .opcion--app { background: linear-gradient(135deg, var(--azul-claro), var(--azul)); color: #fff; }
-    .opcion:active { transform: scale(.97); }
-
     .municipios { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .municipio {
       --a: var(--azul-claro);
@@ -758,7 +699,7 @@
   <dialog class="ventana" id="ventana-oficinas" aria-labelledby="ventana-titulo">
     <div class="ventana__barra">
       <button class="ventana__icono-btn" id="ventana-atras" type="button" aria-label="Volver a los municipios" hidden></button>
-      <h2 id="ventana-titulo">Activa tu SIM</h2>
+      <h2 id="ventana-titulo"></h2>
       <button class="ventana__icono-btn" id="ventana-cerrar" type="button" aria-label="Cerrar"></button>
     </div>
     <div class="ventana__cuerpo" id="ventana-cuerpo"></div>
@@ -806,19 +747,14 @@
       { nombre: 'Soporte',         color: 'whatsapp', icono: 'whatsapp', url: 'https://wa.me/573334025848' }
     ];
 
-    var WHATSAPP = 'https://wa.me/573334025848';
     var APP_GSIM = { url: 'https://play.google.com/store/apps/details?id=co.guajiranet.migsim', imagen: 'assets/mi-gsim.png' };
 
     /*
      * PÁGINA MI G-SIM (se abre con el botón Mi G-SIM)
-     * Mismo formato que SERVICIOS. Con url abre ese enlace; abrirPronto muestra
-     * "muy pronto" con el botón de WhatsApp (cámbialo por url cuando exista el enlace).
+     * Mismo formato que SERVICIOS. Prepago, portabilidad y activar la SIM se hacen desde la app.
      */
     var OPCIONES_GSIM = [
       { nombre: 'Descarga la app',           color: 'logo',     imagen: APP_GSIM.imagen, marca: 'Android', url: APP_GSIM.url },
-      { nombre: 'Compra tu paquete prepago', color: 'amarillo', icono: 'paquete',   accion: abrirPronto },
-      { nombre: 'Haz tu portabilidad',       color: 'rojo',     icono: 'portar',    accion: abrirPronto },
-      { nombre: 'Activa tu SIM',             color: 'azul',     icono: 'sim',       accion: function () { abrirVentana(mostrarAvisoSim); } },
       { nombre: 'Puntos físicos',            color: 'amarillo', icono: 'ubicacion', accion: function () { abrirVentana(mostrarMunicipios); } }
     ];
 
@@ -991,32 +927,6 @@
       ir(pantalla, dato, true);
       ventana.showModal();
     }
-    function abrirPronto(opcion) { abrirVentana(mostrarPronto, opcion); }
-
-    /* Opción sin enlace todavía */
-    function mostrarPronto(opcion) {
-      ventanaTitulo.textContent = opcion.nombre;
-      ventanaCuerpo.innerHTML = '<div class="ventana__paso"><div class="pronto">' +
-        '<p><strong>Muy pronto desde aquí</strong>Mientras tanto, escríbenos y te ayudamos a ' + opcion.nombre.toLowerCase().replace(/^haz |^compra /, function (v) { return v === 'haz ' ? 'hacer ' : 'comprar '; }) + '.</p>' +
-        '<a class="boton-whatsapp" href="' + WHATSAPP + '" rel="noopener">' + icono('whatsapp') + 'Escríbenos por WhatsApp</a>' +
-        '</div></div>';
-    }
-
-    /* Antes de los municipios: recordatorio de cómo se activa la SIM */
-    function mostrarAvisoSim() {
-      ventanaTitulo.textContent = 'Activa tu SIM';
-      ventanaAtras.hidden = true;
-      var app = APP_GSIM;
-      ventanaCuerpo.innerHTML = '<div class="ventana__paso">' +
-        '<div class="recuerda">' +
-          '<span class="recuerda__icono" aria-hidden="true">!</span>' +
-          '<p><strong>Recuerda</strong>Debes reclamar tu SIM en los puntos físicos de nuestras oficinas y activarla allí, o activarla desde la app <strong class="recuerda__app">Mi G-SIM</strong>.</p>' +
-        '</div>' +
-        '<div class="recuerda__opciones">' +
-          '<button class="opcion opcion--oficina" type="button" data-ver-oficinas>' + iconoVentana('ubicacion', 2) + '<span>Ver oficinas</span></button>' +
-          '<a class="opcion opcion--app" href="' + app.url + '" rel="noopener"><img src="' + app.imagen + '" alt=""><span>Activar en la app</span></a>' +
-        '</div></div>';
-    }
 
     function mostrarMunicipios() {
       ventanaTitulo.textContent = 'Elige tu municipio';
@@ -1114,7 +1024,6 @@
       ventana.addEventListener('click', function (evento) {
         /* Tocar fuera de la ventana la cierra */
         if (evento.target === ventana) { ventana.close(); return; }
-        if (evento.target.closest('[data-ver-oficinas]')) { ir(mostrarMunicipios); return; }
         var municipio = evento.target.closest('[data-oficina]');
         if (municipio) { ir(mostrarOficina, Number(municipio.dataset.oficina)); return; }
         var zoom = evento.target.closest('[data-zoom-paso]');
